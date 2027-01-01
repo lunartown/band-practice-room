@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
+import { isBandRoomSql } from '../shared/band-room.js';
 
 export interface AreaRow {
   id: string;
@@ -192,7 +193,14 @@ export class CatalogRepository {
 
   async findActiveStudios(filters: { areaId?: number }) {
     const params: unknown[] = [];
-    const where = ['s.is_active = true'];
+    const where = [
+      's.is_active = true',
+      // 노출할 밴드 합주실이 하나도 없는 합주실은 목록에서 뺀다.
+      `EXISTS (
+        SELECT 1 FROM rooms br
+        WHERE br.studio_id = s.id AND br.is_active = true AND ${isBandRoomSql('br')}
+      )`,
+    ];
 
     if (filters.areaId !== undefined) {
       params.push(filters.areaId);
@@ -267,7 +275,7 @@ export class CatalogRepository {
           ) AS equipment,
           -- 활성 방 메타를 합주실에 nest 한다. 슬롯마다 방 정보를 중복 전송하지 않고
           -- 프론트가 roomId 로 참조하게 하기 위함(egress 절감). 슬롯 쿼리와 동일하게
-          -- is_active = true 인 방만 담는다.
+          -- is_active = true 인 밴드 합주실만 담는다.
           COALESCE(
             (
               SELECT json_agg(
@@ -305,7 +313,7 @@ export class CatalogRepository {
                 ) ORDER BY r.name ASC, r.id ASC
               )
               FROM rooms r
-              WHERE r.studio_id = s.id AND r.is_active = true
+              WHERE r.studio_id = s.id AND r.is_active = true AND ${isBandRoomSql('r')}
             ),
             '[]'
           ) AS rooms,
@@ -314,7 +322,7 @@ export class CatalogRepository {
           EXISTS (
             SELECT 1 FROM room_sources rs
             JOIN rooms r2 ON r2.id = rs.room_id
-            WHERE r2.studio_id = s.id
+            WHERE r2.studio_id = s.id AND ${isBandRoomSql('r2')}
           ) AS has_online_booking
         FROM studios s
         LEFT JOIN studio_areas sa ON sa.studio_id = s.id

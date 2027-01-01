@@ -180,6 +180,10 @@ describeDb('NotificationDispatcher (integration)', () => {
       [otherStudioId],
     );
     otherRoomId = Number(otherRoom.rows[0].id);
+    await db.query(
+      `INSERT INTO room_type_assignments (room_id, room_type_id, is_primary, source)
+       SELECT r.id, rt.id, true, 'MANUAL' FROM rooms r, room_types rt WHERE rt.slug = 'band'`,
+    );
 
     const fd = await db.query<{ d: string }>(
       `SELECT ((NOW() AT TIME ZONE 'Asia/Seoul')::date + 7)::text AS d`,

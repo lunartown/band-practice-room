@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
+import { isBandRoomSql } from '../shared/band-room.js';
 import { PushMessage, SendResult, isConfigured, sendPush } from './fcm.js';
 
 // 한 배치에서 소비할 이벤트 수. 큐가 빌 때까지 배치를 반복한다(아래 MAX_ROUNDS 참고).
@@ -243,6 +244,7 @@ export class NotificationDispatcher {
         JOIN runs r ON r.room_id = ev.room_id AND r.date = ev.slot_date
                    AND r.h = EXTRACT(HOUR FROM ev.slot_start_time)::int
         INNER JOIN rooms rm ON rm.id = ev.room_id AND rm.is_active = true
+          AND ${isBandRoomSql('rm')}
         INNER JOIN studios st ON st.id = rm.studio_id AND st.is_active = true
       )
       SELECT

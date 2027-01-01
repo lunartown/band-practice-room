@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service.js';
+import { isBandRoomSql } from '../shared/band-room.js';
 import { getNowInKst } from './date-range.js';
 
 // 신선도 컷오프(시간). 수집 주기가 약 60분이라 정상 슬롯은 1~2h 이내에 갱신된다.
@@ -53,6 +54,7 @@ export class SlotsRepository {
       "sl.status = 'AVAILABLE'",
       'r.is_active = true',
       's.is_active = true',
+      isBandRoomSql('r'),
       `sl.scraped_at > now() - interval '${SLOT_FRESHNESS_HOURS} hour'`,
     ];
 
