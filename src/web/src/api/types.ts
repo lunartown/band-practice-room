@@ -22,6 +22,7 @@ export interface Studio {
   rating?: number | null;
   reviewCount?: number | null;
   reviewKeywords?: ReviewKeyword[];
+  isPracticeStudio?: boolean;
   /** 온라인(네이버/스페이스클라우드) 예약 소스 보유 여부. false면 전화예약 합주실. */
   hasOnlineBooking?: boolean;
   /** 합주실 공용 장비. 특정 방 전용 장비는 Room.equipment 에 담긴다. */

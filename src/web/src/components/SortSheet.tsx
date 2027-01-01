@@ -2,6 +2,7 @@ import type { StudioSortOption } from '../lib/availability';
 import { BottomSheet } from './BottomSheet';
 
 export const SORT_OPTIONS: { value: StudioSortOption; label: string }[] = [
+  { value: 'recommended', label: '추천순' },
   { value: 'popular', label: '리뷰 많은 순' },
   { value: 'name_asc', label: '이름순' },
   { value: 'price_asc', label: '가격 낮은순' },

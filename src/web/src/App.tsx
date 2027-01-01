@@ -27,8 +27,13 @@ import {
 import { ensurePushReady, onForegroundNotification, onNotificationTap } from './lib/pushDevice';
 import { markResultsReadyForAnalytics, track } from './lib/analytics';
 import { useBookingSurvey } from './lib/bookingSurvey';
-import { buildAvailability, sortDateAvailabilityGroups } from './lib/availability';
-import type { DateAvailability, StudioSortOption } from './lib/availability';
+import {
+  buildAvailability,
+  createRecommendationComparator,
+  sortDateAvailabilityGroups,
+  type DateAvailability,
+  type StudioSortOption,
+} from './lib/availability.js';
 import { todayKst } from './lib/date';
 import { formatTimeRangeLabel } from './lib/timeFormat';
 import { loadFilters, saveFilters, markEntered } from './lib/prefs';
@@ -63,6 +68,7 @@ interface NativeBackState {
 
 const INITIAL_RENDERED_STUDIOS = 12;
 const RENDERED_STUDIOS_BATCH = 12;
+const DEFAULT_SORT = SORT_OPTIONS[0];
 
 export function App() {
   const entryFilters = useMemo(() => readEntrySearch(window.location.search), []);
@@ -88,7 +94,7 @@ export function App() {
   // 알림의 단일 소스는 서버 구독. 디바이스 등록이 끝나는 시점에 목록을 받아온다.
   const [alerts, setAlerts] = useState<SavedAlert[]>([]);
   const [favOnly, setFavOnly] = useState(false);
-  const [sortOption, setSortOption] = useState<StudioSortOption>('popular');
+  const [sortOption, setSortOption] = useState<StudioSortOption>(DEFAULT_SORT.value);
   const [isSortOpen, setIsSortOpen] = useState(false);
   const [studioSearchQuery, setStudioSearchQuery] = useState('');
   const [recentStudioIds, setRecentStudioIds] = useState<number[]>(() => loadRecentStudioIds());
@@ -440,6 +446,7 @@ export function App() {
   // 슬롯 응답은 studio·room 메타를 슬롯마다 중복 전송하지 않도록 분리 중이라,
   // studios 카탈로그(방 포함)로 조인해 화면용 슬롯으로 하이드레이션한다.
   const catalogIndex = useMemo(() => buildCatalogIndex(studios), [studios]);
+  const compareByRecommendation = useMemo(() => createRecommendationComparator(studios), [studios]);
   const hydratedSlots = useMemo(
     () => hydrateSlots(slots, catalogIndex.studioById, catalogIndex.roomById),
     [slots, catalogIndex],
@@ -469,8 +476,12 @@ export function App() {
         filters.maxHourlyPrice,
       ),
       sortOption,
+      compareByRecommendation,
     ),
-    [dateGroups, favOnly, favorites, filters.maxHourlyPrice, filters.minHourlyPrice, filters.studioIds, sortOption],
+    [
+      dateGroups, favOnly, favorites, filters.maxHourlyPrice, filters.minHourlyPrice,
+      filters.studioIds, sortOption, compareByRecommendation,
+    ],
   );
 
   const totalStudios = visibleGroups.reduce((sum, g) => sum + g.studios.length, 0);
@@ -900,7 +911,7 @@ export function App() {
                   <FilterIcon />
                 </button>
                 <button
-                  className={`sort-filter-button${sortOption !== 'popular' ? ' active' : ''}${isSortOpen ? ' open' : ''}`}
+                  className={`sort-filter-button${sortOption !== DEFAULT_SORT.value ? ' active' : ''}${isSortOpen ? ' open' : ''}`}
                   aria-haspopup="dialog"
                   aria-expanded={isSortOpen}
                   aria-label={`정렬 기준: ${sortOptionLabel(sortOption)}`}
@@ -1345,7 +1356,7 @@ function CalendarChipIcon() {
 }
 
 function sortOptionLabel(value: StudioSortOption) {
-  return SORT_OPTIONS.find((option) => option.value === value)?.label ?? '리뷰 많은 순';
+  return SORT_OPTIONS.find((option) => option.value === value)?.label ?? DEFAULT_SORT.label;
 }
 
 function buildSlotsQuery(
