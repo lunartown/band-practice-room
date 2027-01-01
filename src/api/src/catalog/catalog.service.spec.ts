@@ -27,6 +27,7 @@ describe('CatalogService', () => {
           rating: '4.8',
           review_count: 123,
           review_keywords: [{ keyword: '방음', count: 30 }],
+          is_practice_studio: true,
           equipment: [{ id: 9, slug: 'microphone', name: '마이크', quantity: 4, note: '유선' }],
           rooms: [
             {
@@ -68,6 +69,7 @@ describe('CatalogService', () => {
           rating: 4.8,
           reviewCount: 123,
           reviewKeywords: [{ keyword: '방음', count: 30 }],
+          isPracticeStudio: true,
           equipment: [{ id: 9, slug: 'microphone', name: '마이크', quantity: 4, note: '유선' }],
           rooms: [
             {
