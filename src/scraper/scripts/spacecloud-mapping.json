@@ -91,6 +91,31 @@
         { "name": "B룸", "productId": "119354", "reservationTypeId": "208717" },
         { "name": "C룸", "productId": "119355", "reservationTypeId": "208719" }
       ]
+    },
+    "studio-강남-엠플사운드": {
+      "spaceId": "79922",
+      "url": "https://www.spacecloud.kr/space/79922",
+      "rooms": [
+        { "name": "A1룸", "productId": "134027", "reservationTypeId": "234081" },
+        { "name": "A2룸", "productId": "134028", "reservationTypeId": "234083" },
+        { "name": "B1룸", "productId": "134029", "reservationTypeId": "234085" },
+        { "name": "B2룸", "productId": "134033", "reservationTypeId": "234093" },
+        { "name": "C룸", "productId": "134034", "reservationTypeId": "234095" }
+      ]
+    },
+    "studio-신도림/영등포구청-겟밴드-아지트": {
+      "spaceId": "76849",
+      "url": "https://www.spacecloud.kr/space/76849",
+      "rooms": [
+        { "name": "겟밴드아지트", "productId": "125528", "reservationTypeId": "218990" }
+      ]
+    },
+    "studio-기타-서울-소리모아": {
+      "spaceId": "58198",
+      "url": "https://www.spacecloud.kr/space/58198",
+      "rooms": [
+        { "name": "합주실", "productId": "96621", "reservationTypeId": "171136" }
+      ]
     }
   }
 }
