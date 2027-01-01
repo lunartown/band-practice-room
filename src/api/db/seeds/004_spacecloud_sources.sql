@@ -169,3 +169,56 @@ SELECT r.id, 2, '119355:208719', 'https://www.spacecloud.kr/space/72955' FROM ro
 WHERE s.slug = 'studio-기타-서울-한스' AND r.name = 'C룸'
 ON CONFLICT (room_id, source_id) DO UPDATE SET
   external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+
+-- studio-강남-엠플사운드
+INSERT INTO studio_sources (studio_id, source_id, external_key, url)
+SELECT id, 2, '79922', 'https://www.spacecloud.kr/space/79922' FROM studios WHERE slug = 'studio-강남-엠플사운드'
+ON CONFLICT (studio_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+INSERT INTO room_sources (room_id, source_id, external_key, url)
+SELECT r.id, 2, '134027:234081', 'https://www.spacecloud.kr/space/79922' FROM rooms r JOIN studios s ON r.studio_id = s.id
+WHERE s.slug = 'studio-강남-엠플사운드' AND r.name = 'A1룸'
+ON CONFLICT (room_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+INSERT INTO room_sources (room_id, source_id, external_key, url)
+SELECT r.id, 2, '134028:234083', 'https://www.spacecloud.kr/space/79922' FROM rooms r JOIN studios s ON r.studio_id = s.id
+WHERE s.slug = 'studio-강남-엠플사운드' AND r.name = 'A2룸'
+ON CONFLICT (room_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+INSERT INTO room_sources (room_id, source_id, external_key, url)
+SELECT r.id, 2, '134029:234085', 'https://www.spacecloud.kr/space/79922' FROM rooms r JOIN studios s ON r.studio_id = s.id
+WHERE s.slug = 'studio-강남-엠플사운드' AND r.name = 'B1룸'
+ON CONFLICT (room_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+INSERT INTO room_sources (room_id, source_id, external_key, url)
+SELECT r.id, 2, '134033:234093', 'https://www.spacecloud.kr/space/79922' FROM rooms r JOIN studios s ON r.studio_id = s.id
+WHERE s.slug = 'studio-강남-엠플사운드' AND r.name = 'B2룸'
+ON CONFLICT (room_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+INSERT INTO room_sources (room_id, source_id, external_key, url)
+SELECT r.id, 2, '134034:234095', 'https://www.spacecloud.kr/space/79922' FROM rooms r JOIN studios s ON r.studio_id = s.id
+WHERE s.slug = 'studio-강남-엠플사운드' AND r.name = 'C룸'
+ON CONFLICT (room_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+
+-- studio-신도림/영등포구청-겟밴드-아지트
+INSERT INTO studio_sources (studio_id, source_id, external_key, url)
+SELECT id, 2, '76849', 'https://www.spacecloud.kr/space/76849' FROM studios WHERE slug = 'studio-신도림/영등포구청-겟밴드-아지트'
+ON CONFLICT (studio_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+INSERT INTO room_sources (room_id, source_id, external_key, url)
+SELECT r.id, 2, '125528:218990', 'https://www.spacecloud.kr/space/76849' FROM rooms r JOIN studios s ON r.studio_id = s.id
+WHERE s.slug = 'studio-신도림/영등포구청-겟밴드-아지트' AND r.name = '겟밴드아지트'
+ON CONFLICT (room_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+
+-- studio-기타-서울-소리모아
+INSERT INTO studio_sources (studio_id, source_id, external_key, url)
+SELECT id, 2, '58198', 'https://www.spacecloud.kr/space/58198' FROM studios WHERE slug = 'studio-기타-서울-소리모아'
+ON CONFLICT (studio_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
+INSERT INTO room_sources (room_id, source_id, external_key, url)
+SELECT r.id, 2, '96621:171136', 'https://www.spacecloud.kr/space/58198' FROM rooms r JOIN studios s ON r.studio_id = s.id
+WHERE s.slug = 'studio-기타-서울-소리모아' AND r.name = '합주실'
+ON CONFLICT (room_id, source_id) DO UPDATE SET
+  external_key = EXCLUDED.external_key, url = EXCLUDED.url;
