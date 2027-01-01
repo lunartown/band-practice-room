@@ -23,6 +23,11 @@ describe('SlotsRepository', () => {
     expect(sql).toContain('WHERE pos_in_island <= island_size - ');
   });
 
+  it('returns only rooms classified as band rooms', async () => {
+    const sql = await captureSql();
+    expect(sql).toContain("WHERE rta.room_id = r.id AND rt.slug = 'band'");
+  });
+
   it('evaluates booking URL regexes in the studio lateral, not per slot', async () => {
     const sql = await captureSql();
     expect(sql).toContain("substring(ssx.url from '/booking/");
