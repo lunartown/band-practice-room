@@ -40,7 +40,8 @@ export interface DateAvailability {
   studios: StudioAvailability[];
 }
 
-export type StudioSortOption = 'popular' | 'name_asc' | 'price_asc' | 'price_desc';
+export type StudioSortOption = 'recommended' | 'popular' | 'name_asc' | 'price_asc' | 'price_desc';
+type StudioComparator = (a: StudioAvailability, b: StudioAvailability) => number;
 
 const COLLAPSE_THRESHOLD = 3; // 시작점이 이 개수를 넘으면 범위로 접는다
 
@@ -270,31 +271,60 @@ function buildStudios(slots: Slot[], minDuration: number): StudioAvailability[] 
     });
   }
 
-  return sortStudios(studios, 'popular');
+  return studios;
 }
 
 export function sortDateAvailabilityGroups(
   groups: DateAvailability[],
   sortOption: StudioSortOption,
+  compareByRecommendation: StudioComparator,
 ): DateAvailability[] {
+  const comparators: Record<StudioSortOption, StudioComparator> = {
+    recommended: compareByRecommendation,
+    popular: compareByPopularity,
+    name_asc: compareByName,
+    price_asc: (a, b) => compareByPrice(a, b, 'asc'),
+    price_desc: (a, b) => compareByPrice(a, b, 'desc'),
+  };
   return groups.map((group) => ({
     ...group,
-    studios: sortStudios(group.studios, sortOption),
+    studios: [...group.studios].sort(comparators[sortOption]),
   }));
 }
 
-function sortStudios(studios: StudioAvailability[], sortOption: StudioSortOption): StudioAvailability[] {
-  return [...studios].sort((a, b) => compareStudios(a, b, sortOption));
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  values.sort((a, b) => a - b);
+  const mid = Math.floor(values.length / 2);
+  return values.length % 2 === 1 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
 }
 
-function compareStudios(a: StudioAvailability, b: StudioAvailability, sortOption: StudioSortOption): number {
-  if (sortOption === 'name_asc') return compareByName(a, b);
-  if (sortOption === 'price_asc') return compareByPrice(a, b, 'asc');
-  if (sortOption === 'price_desc') return compareByPrice(a, b, 'desc');
+const MAX_ROOM_GROUP = 5; // 방 5개 이상은 한 묶음으로 본다.
 
-  // 리뷰 많은 순은 평점보다 표본 수가 명확한 리뷰 수를 기준으로 한다.
-  // 리뷰 수가 같거나 없으면 이름 가나다순으로 안정 정렬한다.
-  return compareByPopularity(a, b);
+function roomCountGroup(studio: Studio): number {
+  return Math.min(studio.rooms?.length ?? 0, MAX_ROOM_GROUP);
+}
+
+/** 지역·날짜별 빈 방 수와 무관하게 전체 카탈로그로 추천순의 리뷰 수 중간값을 계산한다. */
+export function createRecommendationComparator(catalog: Studio[]): StudioComparator {
+  const all: number[] = [];
+  const byRoomCount = Array.from({ length: MAX_ROOM_GROUP + 1 }, (): number[] => []);
+  for (const studio of catalog) {
+    if (studio.reviewCount == null) continue;
+    all.push(studio.reviewCount);
+    const group = roomCountGroup(studio);
+    if (group > 0) byRoomCount[group].push(studio.reviewCount);
+  }
+
+  const overall = median(all) ?? 0;
+  const medians = byRoomCount.map(median);
+  const reviewScore = (studio: Studio) =>
+    studio.reviewCount ?? medians[roomCountGroup(studio)] ?? overall;
+
+  return (a, b) =>
+    Number(a.studio.isPracticeStudio ?? false) - Number(b.studio.isPracticeStudio ?? false)
+    || reviewScore(b.studio) - reviewScore(a.studio)
+    || compareByName(a, b);
 }
 
 function compareByPopularity(a: StudioAvailability, b: StudioAvailability): number {
