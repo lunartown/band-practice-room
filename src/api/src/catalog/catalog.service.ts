@@ -88,6 +88,7 @@ export class CatalogService {
       rating: studio.rating == null ? null : Number(studio.rating),
       reviewCount: studio.review_count ?? null,
       reviewKeywords: studio.review_keywords ?? [],
+      isPracticeStudio: studio.is_practice_studio,
       equipment: (studio.equipment ?? []).map((equipment) =>
         this.toEquipmentAssignmentResponse(equipment),
       ),

@@ -60,6 +60,7 @@ export interface StudioRow {
   rating: string | null;
   review_count: number | null;
   review_keywords: Array<{ keyword: string; count: number }> | null;
+  is_practice_studio: boolean;
   equipment: EquipmentAssignmentRow[];
   rooms: Array<{
     id: number | string;
@@ -248,6 +249,7 @@ export class CatalogRepository {
           s.rating,
           s.review_count,
           s.review_keywords,
+          s.is_practice_studio,
           COALESCE(
             (
               SELECT json_agg(

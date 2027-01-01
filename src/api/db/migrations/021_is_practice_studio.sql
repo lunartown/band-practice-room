@@ -1,0 +1,2 @@
+ALTER TABLE studios
+  ADD COLUMN IF NOT EXISTS is_practice_studio BOOLEAN NOT NULL DEFAULT false;
